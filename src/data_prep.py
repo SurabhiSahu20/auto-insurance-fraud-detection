@@ -1,7 +1,6 @@
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import LabelEncoder
+from sklearn.preprocessing import OrdinalEncoder
 
 def load_and_clean_data(file_path):
     df = pd.read_csv(file_path)
@@ -24,17 +23,30 @@ def load_and_clean_data(file_path):
     df.drop([c for c in df.columns if any(z in c for z in cols_to_drop)], axis=1, inplace=True)
 
     # 4. Binary Encoding for Target
-    # Convert 'Y'/'N' fraud_reported to 1 and 0
-    df['fraud_reported'] = df['fraud_reported'].map({'Y': 1, 'N': 0})
-
-    # 5. Encoding Categorical Data
-    # XGBoost requires all inputs to be numbers.
-    le = LabelEncoder()
-    categorical_cols = df.select_dtypes(include=['object']).columns
-    for col in categorical_cols:
-        df[col] = le.fit_transform(df[col].astype(str))
+    # Convert 'Y'/'N' fraud_reported to 1 and 0 (if column exists)
+    if 'fraud_reported' in df.columns:
+        df['fraud_reported'] = df['fraud_reported'].map({'Y': 1, 'N': 0})
 
     return df
+
+def fit_and_transform_categorical(df):
+    """Fits an OrdinalEncoder on all object/categorical columns in df and transforms them."""
+    categorical_cols = list(df.select_dtypes(include=['object']).columns)
+    encoder = OrdinalEncoder(handle_unknown='use_encoded_value', unknown_value=-1)
+    df_encoded = df.copy()
+    if categorical_cols:
+        df_encoded[categorical_cols] = encoder.fit_transform(df[categorical_cols].astype(str))
+    return df_encoded, encoder, categorical_cols
+
+def transform_categorical(df, encoder, categorical_cols):
+    """Transforms all object/categorical columns in df using a pre-fitted OrdinalEncoder."""
+    df_encoded = df.copy()
+    if categorical_cols:
+        for col in categorical_cols:
+            if col not in df_encoded.columns:
+                df_encoded[col] = np.nan
+        df_encoded[categorical_cols] = encoder.transform(df_encoded[categorical_cols].astype(str))
+    return df_encoded
 
 if __name__ == "__main__":
     # Once you put your file in the data folder, run this to test:
