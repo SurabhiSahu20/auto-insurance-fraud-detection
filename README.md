@@ -1,36 +1,125 @@
 # Auto Insurance Claim Fraud Detection 🚗🛡️
 
-## Project Overview
+This project was developed as a research-based minor project for the 7th semester of the Computer Science and Engineering (CSE) degree at **NIT Raipur**. The objective is to design, evaluate, and prototype an end-to-end machine learning pipeline using an ensemble model to detect fraudulent insurance claims with high precision and reliability.
 
-This project was developed as a research-based minor project for the 7th semester of my Computer Science and Engineering (CSE) degree at NIT Raipur. The objective was to design and prototype an end-to-end machine learning pipeline to identify fraudulent insurance claims using an ensemble approach.
+---
 
-The system consolidates disparate claim data and employs advanced tree-based models to improve detection accuracy by 8 points over the established baseline.
+## 🌟 Key Features
+- **Hybrid Voting Ensemble:** Combines the predictive power of **XGBoost** and **Random Forest** classifiers using a soft-voting strategy.
+- **Robust Pipeline:** Modular scripts separating data cleaning, feature engineering, model training, evaluation, and visualization.
+- **Robust Preprocessing:** Handles missing value imputation, automated categorical encoding (Ordinal Encoding), and date-based feature engineering (e.g., customer tenure).
+- **Interpretability:** Built-in extraction and plotting of feature importances from the ensemble model.
 
-## Key Achievements
+---
 
-- **High Accuracy:** Achieved a **80.10% mean accuracy** using a 5-fold cross-validation strategy.
-- **Scalable Architecture:** Designed to process and cleanse 1 million+ records from disparate systems, though demonstrated here with a 1,000-record sample for reproducibility.
-- **Interpretability:** Integrated feature importance analysis to provide transparency for fraud investigation teams, identifying key predictors such as claim amounts and customer tenure.
+## 🛠️ Tech Stack
+- **Language:** Python 3.10+
+- **Machine Learning:** `xgboost`, `scikit-learn`
+- **Data Engineering:** `pandas`, `numpy`, `joblib`
+- **Visualization:** `matplotlib`, `seaborn`
 
-## Tech Stack
+---
 
-- **Language:** Python
-- **Machine Learning:** XGBoost (Champion Model), Scikit-learn (Random Forest Ensemble)
-- **Data Processing:** Pandas, NumPy
-- **Visualization:** Matplotlib, Seaborn
-
-## Project Structure
+## 📂 Project Structure
 
 ```text
 auto-insurance-fraud-detection/
-├── data/               # Contains raw and processed CSV data
-├── models/             # Saved model artifacts (.pkl files)
-├── src/                # Source code for the pipeline
-│   ├── data_prep.py    # Data cleaning and feature engineering
-│   ├── train_model.py  # Ensemble training and cross-validation
-│   ├── test_model.py   # Model inference and prediction testing
-│   └── visualize.py    # Feature importance visualization
-├── visuals/            # Generated charts (e.g., Feature Importance)
-├── requirements.txt    # List of project dependencies
-└── README.md           # Project documentation
+├── data/                       # Contains raw and holdout test CSV data
+│   ├── insurance_claims.csv    # Raw dataset (1,000 samples)
+│   └── test_claims.csv         # Generated holdout test split (200 samples)
+├── models/                     # Saved binary artifacts (.pkl)
+│   ├── categorical_encoder.pkl # Pre-trained categorical encoder
+│   └── fraud_model.pkl         # Trained ensemble voting model
+├── src/                        # Pipeline source code
+│   ├── data_prep.py            # Missing values, feature engineering & encoding
+│   ├── model.py                # Core model pipeline definition
+│   ├── train_model.py          # Ensembled training & cross-validation
+│   ├── test_model.py           # Model inference and test set evaluation
+│   └── visualize.py            # Feature importance plotting script
+├── visuals/                    # Generated performance & feature plots
+│   └── feature_importance.png  # Horizontal bar chart of top predictors
+├── requirements.txt            # Project dependencies
+└── README.md                   # Project documentation
 ```
+
+---
+
+## 🚀 Setup and Installation
+
+Follow these steps to set up the virtual environment and run the project locally.
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/SurabhiSahu20/auto-insurance-fraud-detection.git
+cd auto-insurance-fraud-detection
+```
+
+### 2. Set Up Virtual Environment
+Initialize a clean Python virtual environment to manage dependencies:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+Install all required packages listed in `requirements.txt`:
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## ⚙️ Running the Pipeline
+
+You can run each stage of the pipeline independently using the commands below:
+
+### A. Train the Model
+Train the ensemble classifier and evaluate using 5-Fold Stratified Cross-Validation:
+```bash
+python src/train_model.py
+```
+*This command generates the holdout dataset `data/test_claims.csv`, fits/saves the categorical encoder to `models/categorical_encoder.pkl`, and saves the finalized classifier to `models/fraud_model.pkl`.*
+
+### B. Evaluate on Holdout Data
+Run model inference on the unseen holdout test set to get classification metrics:
+```bash
+python src/test_model.py
+```
+
+### C. Generate Visualizations
+Create a feature importance plot showing the top predictors of fraudulent claims:
+```bash
+python src/visualize.py
+```
+
+---
+
+## 📊 Model Performance & Metrics
+
+The ensemble voting classifier (weighted 2:1 XGBoost vs. Random Forest) was evaluated using stratified cross-validation and a 20% unseen holdout test set.
+
+### 1. 5-Fold Cross-Validation (Training Phase)
+- **Mean Accuracy:** 81.00%
+- **Mean Precision:** 63.32%
+- **Mean Recall:** 56.62%
+- **Mean F1-Score:** 59.64%
+
+### 2. Test Set Evaluation (Holdout Phase)
+- **Test Accuracy:** 79.50%
+- **Test Precision:** 59.09%
+- **Test Recall:** 53.06%
+- **Test F1-Score:** 55.91%
+
+#### Confusion Matrix:
+| Predicted \ Actual | Not Fraud (Actual) | Fraud (Actual) |
+|---|---|---|
+| **Not Fraud (Predicted)** | 133 (True Negatives) | 23 (False Negatives) |
+| **Fraud (Predicted)** | 18 (False Positives) | 26 (True Positives) |
+
+---
+
+## 🔍 Feature Importance
+
+The top 10 predictors derived from the XGBoost component of the ensemble are saved in the `visuals/` directory. Customer tenure, vehicle demographics, and policy details show the strongest correlations with fraudulent claims:
+
+![Top 10 Predictors of Fraudulent Claims](visuals/feature_importance.png)
